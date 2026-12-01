@@ -209,6 +209,8 @@ footer { margin-top: 40px; font-size: 13px; color: var(--muted); text-align: cen
 .lstatus { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; justify-self: start; }
 .lstatus.done { background: var(--ok-soft); color: var(--ok); }
 .lstatus.prog { background: var(--mark-soft); color: var(--mark); }
+.lesson.module { border: 2px solid var(--accent); }
+.mbtn { justify-self: start; margin-top: 4px; }
 .lesson.next { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
 .continue { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
 .top-links { display: flex; gap: 16px; align-items: center; font-size: 14px; font-weight: 600; }
@@ -237,7 +239,7 @@ footer { margin-top: 40px; font-size: 13px; color: var(--muted); text-align: cen
     <a class="sheet lesson" href="lesson6/"><span class="eyebrow">Lesson 6 · open</span><h3>Excel: descriptive statistics</h3><span class="note">Mean ± SD, median, IF and COUNTIF</span></a>
     <a class="sheet lesson" href="lesson7/"><span class="eyebrow">Lesson 7 · open</span><h3>Excel: pivot tables and charts</h3><span class="note">Sort, filter, pivot tables, charts for publications</span></a>
     <a class="sheet lesson" href="lesson8/"><span class="eyebrow">Lesson 8 · open</span><h3>Google Forms → Excel</h3><span class="note">Your mini-study: survey, frequencies, correlation</span></a>
-    <div class="sheet lesson soon"><span class="eyebrow">Lesson 9 · Module 1</span><h3>Control of Unit 1</h3><span class="note">Test and practical task in the computer lab</span></div>
+    <a class="sheet lesson module" href="module1/" id="m1card"><span class="eyebrow">Lesson 9 · Module 1 · open</span><h3>Module 1 test</h3><span class="note">24 questions on Lessons 1–8 · 40 minutes · one attempt</span><span class="btn mbtn">Start Module 1 →</span></a>
   </section>
 </main>
 <footer class="wrap">Department of Natural Sciences Disciplines · Teacher: Zh. R. Sultanov</footer>
@@ -250,7 +252,9 @@ footer { margin-top: 40px; font-size: 13px; color: var(--muted); text-align: cen
   const profile = get("inf-profile") || {};
   try { if (localStorage.getItem("inf-teacher")) document.getElementById("journalLink").hidden = false; } catch (e) {}
   let next = null, doneCount = 0;
-  const cards = [...document.querySelectorAll("a.lesson")];
+  const cards = [...document.querySelectorAll("a.lesson:not(.module)")];
+  const m1 = get("inf-module1");
+  if (m1 && m1.done) { const c = document.getElementById("m1card"); c.querySelector(".mbtn").textContent = "See my result →"; }
   cards.forEach(a => {
     const n = (a.getAttribute("href").match(/lesson(\d+)/) || [])[1];
     const st = n && get("inf-l" + n + "-state");

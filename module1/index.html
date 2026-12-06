@@ -337,6 +337,10 @@ const saveProfile = p => { Object.keys(PROFILE).forEach(k => delete PROFILE[k]);
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+/* a second chance given by the teacher: { "student ID": retake number }. The old result must also be deleted in the Results sheet. */
+const RETAKE = { "2513014": 1 };
+const retakeOf = id => RETAKE[id] || 0;
+if (S && (S.retake || 0) < retakeOf(S.id)) { S = null; try { localStorage.removeItem(KEY); } catch (e) {} }
 async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 
 /* the same student always gets the same questions (seeded by the student ID) */
@@ -403,7 +407,7 @@ function viewStart(msg) {
       saveProfile({ id: j.id, name: j.name, group: String(j.group) });
     }
     if (!S || S.id !== PROFILE.id) {
-      S = { id: PROFILE.id, paper: makePaper(PROFILE.id), ans: {}, cur: 0, startedAt: Date.now(), done: false, sent: false };
+      S = { id: PROFILE.id, retake: retakeOf(PROFILE.id), paper: makePaper(PROFILE.id + (retakeOf(PROFILE.id) ? "-r" + retakeOf(PROFILE.id) : "")), ans: {}, cur: 0, startedAt: Date.now(), done: false, sent: false };
       save();
       push(false);   // marks the start time on the server
     }

@@ -338,7 +338,7 @@ let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 /* a second chance given by the teacher: { "student ID": retake number }. The old result must also be deleted in the Results sheet. */
-const RETAKE = { "2513014": 1 };
+const RETAKE = { "2513014": 2 };
 const retakeOf = id => RETAKE[id] || 0;
 if (S && (S.retake || 0) < retakeOf(S.id)) { S = null; try { localStorage.removeItem(KEY); } catch (e) {} }
 async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -409,7 +409,13 @@ function viewStart(msg) {
     if (!S || S.id !== PROFILE.id) {
       S = { id: PROFILE.id, retake: retakeOf(PROFILE.id), paper: makePaper(PROFILE.id + (retakeOf(PROFILE.id) ? "-r" + retakeOf(PROFILE.id) : "")), ans: {}, cur: 0, startedAt: Date.now(), done: false, sent: false };
       save();
-      push(false);   // marks the start time on the server
+      const j = await push(false);   // marks the start time on the server
+      if (j && j.error === "already submitted" && retakeOf(PROFILE.id)) {
+        // the old result is still on the server: do not start the retake yet
+        S = null; try { localStorage.removeItem(KEY); } catch (e) {}
+        m.textContent = "Your previous result is still saved. Ask your teacher to reset it, then try again.";
+        return;
+      }
     }
     route();
   };
@@ -491,8 +497,8 @@ async function push(final) {
   try {
     const j = await (await fetch(SHEET_URL, { method: "POST", body: JSON.stringify(body) })).json();
     if (final && (j.ok || j.error === "already submitted")) { S.sent = true; if (j.error === "already submitted") S.already = j.code || true; save(); }
-    return !!j.ok;
-  } catch (e) { return false; }
+    return final ? !!j.ok : j;
+  } catch (e) { return final ? false : null; }
 }
 function viewDone() {
   const r = result();
